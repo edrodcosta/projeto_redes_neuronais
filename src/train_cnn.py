@@ -20,10 +20,7 @@ def dividir_pastas_em_dataframes(
     prop_val: float = 0.10,
     seed: int = 42,
 ) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
-    """
-    Divide cada subpasta de data/processed em 20% teste, 10% validação e 70% treino.
-    Não cria pastas no disco; devolve (df_train, df_val, df_test).
-    """
+
     if not caminho_processed.exists():
         raise FileNotFoundError(f"Diretório não encontrado: '{caminho_processed}'")
 
