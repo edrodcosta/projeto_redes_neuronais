@@ -1,6 +1,8 @@
 import random
 from pathlib import Path
 import pandas as pd
+import shutil
+from ultralytics import YOLO
 
 
 def encontrar_raiz_projeto() -> Path:
@@ -80,9 +82,68 @@ def dividir_pastas_em_dataframes(
     return df_train, df_val, df_test
 
 
-def treinar_cnn(df_train: pd.DataFrame, df_val: pd.DataFrame, df_test: pd.DataFrame):
-    pass
-    # Aqui entra o seu DataLoader / modelo (PyTorch, TensorFlow/Keras, etc.)
+def treinar_cnn(df_train: pd.DataFrame,
+    df_val: pd.DataFrame,
+    df_test: pd.DataFrame,
+    epochs: int = 50,
+    imgsz: int = 224,
+    batch: int = 32):
+
+    raiz = encontrar_raiz_projeto()
+    caminho_dataset = raiz / "data" / "yolo11_cls"
+
+    if caminho_dataset.exists():
+        shutil.rmtree(caminho_dataset)
+    
+    dataframes = {
+        "train": df_train,
+        "val": df_val,
+        "test": df_test,
+    }
+
+    for split, df in dataframes.items():
+
+        for _, registo in df.iterrows():
+
+            caminho_imagem = Path(registo["caminho"])
+            classe = str(registo["label"])
+
+            if not caminho_imagem.exists():
+                print(f"Imagem não encontrada: {caminho_imagem}")
+                continue
+
+            pasta_destino = caminho_dataset / split / classe
+            pasta_destino.mkdir(parents=True, exist_ok=True)
+
+            shutil.copy2(
+                caminho_imagem,
+                pasta_destino / caminho_imagem.name
+            )
+
+    model = YOLO("yolo11s-cls.pt")
+
+    resultados = model.train(
+        data=str(caminho_dataset),
+        epochs=epochs,
+        imgsz=imgsz,
+        batch=batch,
+        patience=10,
+        project=str(raiz / "runs" / "classify"),
+        name="yolo11s",
+        exist_ok=True,
+    )
+
+    metricas_teste = model.val(
+        data=str(caminho_dataset),
+        split="test",
+        imgsz=imgsz,
+        batch=batch,
+    )
+
+    print("\nTreino concluído!")
+    print(f"Resultados: {raiz / 'runs' / 'classify' / 'yolo11s'}")
+
+    return model, resultados, metricas_teste
 
 
 if __name__ == "__main__":
@@ -105,4 +166,11 @@ if __name__ == "__main__":
         f"Teste: {len(df_test)}"
     )
 
-    treinar_cnn(df_train, df_val, df_test)
+    model, resultados, metricas = treinar_cnn(
+        df_train,
+        df_val,
+        df_test,
+        epochs=50,
+        imgsz=224,
+        batch=32,
+    )
