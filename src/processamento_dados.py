@@ -61,7 +61,7 @@ def processar_pastas_pequenas(tuplos_imagens, limite_imagens, caminho_processed,
         pasta_raw = caminho_raw / nome_pasta
         pasta_destino = caminho_processed / nome_pasta
         
-        print(f"\n📁 Pasta '{nome_pasta}': {num_imagens} imagens registadas.")
+        print(f"\n Pasta '{nome_pasta}': {num_imagens} imagens registadas.")
 
         imagens = [
             f for f in pasta_raw.iterdir() 
@@ -106,9 +106,9 @@ def processar_pastas_pequenas(tuplos_imagens, limite_imagens, caminho_processed,
                         )
                         
                 except Exception as e:
-                    print(f"   ⚠️ Erro ao processar o ficheiro {img_path.name}: {e}")
+                    print(f"    Erro ao processar o ficheiro {img_path.name}: {e}")
             
-            print(f"   ✅ Concluído para '{nome_pasta}'.")
+            print(f"    Concluído para '{nome_pasta}'.")
         else:
             
             for img_path in imagens:
@@ -119,9 +119,9 @@ def processar_pastas_pequenas(tuplos_imagens, limite_imagens, caminho_processed,
                         
                         img.save(pasta_destino / img_path.name)
                 except Exception as e:
-                    print(f"   ⚠️ Erro ao copiar o ficheiro {img_path.name}: {e}")
+                    print(f"    Erro ao copiar o ficheiro {img_path.name}: {e}")
                     
-            print(f"   ✅ Cópia concluída para '{nome_pasta}'.")
+            print(f"    Cópia concluída para '{nome_pasta}'.")
 
 if __name__ == "__main__":
     raiz_projeto = encontrar_raiz_projeto()
@@ -134,8 +134,7 @@ if __name__ == "__main__":
     print(f"Lista de tuplos obtida da pasta raw:\n{imagens_raw}\n")
     print(f"\nTotal de imagens na pasta '{caminho_raw.name}': {sum(qtd for _, qtd in imagens_raw)}")
 
-    if not caminho_processed.exists():
-        processar_pastas_pequenas(imagens_raw, 1000, caminho_processed, extensoes_validas)
+    processar_pastas_pequenas(imagens_raw, 1000, caminho_processed, extensoes_validas)
 
     imagens_processed = contagem_imagens_processed(caminho_processed, extensoes_validas)
     print(f"Lista de tuplos obtida da pasta processed:\n{imagens_processed}\n")
